@@ -7,14 +7,14 @@ import serial, random, time
 import os, shlex, subprocess
 import requests, cv2
 
-# ESP32CAMÀÇ IP ÁÖ¼Ò¿Í Æ÷Æ®
+# ESP32CAMì˜ IP ì£¼ì†Œì™€ í¬íŠ¸
 url = 'http://192.168.60.85/'
 
-# ¾ó±¼ ÀÎ½Ä/ºĞ¼® ¸ğµ¨°ú ÀÌ¹ÌÁö resize Å©±â º¯¼ö
+# ì–¼êµ´ ì¸ì‹/ë¶„ì„ ëª¨ë¸ê³¼ ì´ë¯¸ì§€ resize í¬ê¸° ë³€ìˆ˜
 loaded_model = tf.keras.models.load_model('image_classification_model.keras')
 IMG_HEIGHT, IMG_WIDTH = 128,128
 
-# ½ºÆ®¸®¹Ö ½ÃÀÛ ¿äÃ»À» º¸³»´Â ÇÔ¼ö
+# ìŠ¤íŠ¸ë¦¬ë° ì‹œì‘ ìš”ì²­ì„ ë³´ë‚´ëŠ” í•¨ìˆ˜
 def start_stream():
     response = requests.get(url + 'control?var=start')
     if response.status_code == 200:
@@ -22,7 +22,7 @@ def start_stream():
     else:
         print("Failed to start streaming")
 
-# ÇöÀç ½Ã°£À» ÆÄÀÏ ÀÌ¸§À¸·Î ÇÏ´Â ÀÌ¹ÌÁö¸¦ ÀúÀåÇÏ´Â ÇÔ¼ö
+# í˜„ì¬ ì‹œê°„ì„ íŒŒì¼ ì´ë¦„ìœ¼ë¡œ í•˜ëŠ” ì´ë¯¸ì§€ë¥¼ ì €ì¥í•˜ëŠ” í•¨ìˆ˜
 def save_image():
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     response = requests.get(url + 'capture', stream=True)
@@ -33,7 +33,7 @@ def save_image():
     else:
         print("Failed to save image")
 
-# ¾ó±¼ ÀÎ½Ä, ³ªÀÌ ºĞ·ù ÇÔ¼ö
+# ì–¼êµ´ ì¸ì‹, ë‚˜ì´ ë¶„ë¥˜ í•¨ìˆ˜
 def detect_and_classify_faces(image_path):
     img = cv2.imread(image_path)
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
@@ -59,36 +59,36 @@ def detect_and_classify_faces(image_path):
     
     return results
 
-# ¸ŞÀÎ ÇÔ¼ö
+# ë©”ì¸ í•¨ìˆ˜
 def main():
-    ser = serial.Serial('COM5', 9600, timeout=1)  # Æ÷Æ® ÀÌ¸§Àº ½Ã½ºÅÛ¿¡ µû¶ó ´Ù¸¦ ¼ö ÀÖÀ½
-    time.sleep(2)  # ½Ã¸®¾ó Æ÷Æ® ÃÊ±âÈ­ ´ë±â
+    ser = serial.Serial('COM5', 9600, timeout=1)  # í¬íŠ¸ ì´ë¦„ì€ ì‹œìŠ¤í…œì— ë”°ë¼ ë‹¤ë¥¼ ìˆ˜ ìˆìŒ
+    time.sleep(2)  # ì‹œë¦¬ì–¼ í¬íŠ¸ ì´ˆê¸°í™” ëŒ€ê¸°
     global flag
     flag = None
     
     try:
         while True:
-            # »¡°£ LED°¡ ²¨Áú ¿¹Á¤ÀÌ¶ó´Â ½ÅÈ£¸¦ ¾ÆµÎÀÌ³ë¿¡°Ô º¸³¿
+            # ë¹¨ê°„ LEDê°€ êº¼ì§ˆ ì˜ˆì •ì´ë¼ëŠ” ì‹ í˜¸ë¥¼ ì•„ë‘ì´ë…¸ì—ê²Œ ë³´ëƒ„
             ser.write(b"Turn off red LED\n")
             print("Sent signal to turn off red LED")
             
-            # ¾ÆµÎÀÌ³ë·ÎºÎÅÍ ÀÛ¾÷ ¿Ï·á ½ÅÈ£¸¦ ±â´Ù¸²
+            # ì•„ë‘ì´ë…¸ë¡œë¶€í„° ì‘ì—… ì™„ë£Œ ì‹ í˜¸ë¥¼ ê¸°ë‹¤ë¦¼
             response = ser.readline().decode('utf-8').strip()
             if response == "Done":
                 print("Arduino has finished its job")
             
-            time.sleep(1)  # ÀÛ¾÷ ¿Ï·á ½ÅÈ£¸¦ ¹ŞÀº ÈÄ Àá½Ã ´ë±â
+            time.sleep(1)  # ì‘ì—… ì™„ë£Œ ì‹ í˜¸ë¥¼ ë°›ì€ í›„ ì ì‹œ ëŒ€ê¸°
 
-            #---------------------------------»çÁø ÃÔ¿µ---------------------------------------
+            #---------------------------------ì‚¬ì§„ ì´¬ì˜---------------------------------------
 
 
 
-            # 'Start Stream' ¹öÆ° Å¬¸¯
+            # 'Start Stream' ë²„íŠ¼ í´ë¦­
             start_stream()
             
             save_image()
             
-            # ½ºÆ®¸®¹Ö ÁßÁö ¿äÃ»
+            # ìŠ¤íŠ¸ë¦¬ë° ì¤‘ì§€ ìš”ì²­
             response = requests.get(url + 'control?var=stop')
             if response.status_code == 200:
                 print("Streaming stopped successfully")
@@ -99,7 +99,7 @@ def main():
 
 
            
-            #---------------------------#yolov5 ÀÌ¹ÌÁö ºĞ¼®---------------------------------
+            #---------------------------#yolov5 ì´ë¯¸ì§€ ë¶„ì„---------------------------------
 
 
             
@@ -114,20 +114,20 @@ def main():
 
             
             
-            # ------------------- ---------¾ÆÀÌ, ³ëÀÎ ºĞ¼®--------- -------------------- 
+            # ------------------- ---------ì•„ì´, ë…¸ì¸ ë¶„ì„--------- -------------------- 
 
 
-            # ÀÌ¹ÌÁö ¿¹Ãø ¹× °á°ú ÀúÀå
+            # ì´ë¯¸ì§€ ì˜ˆì¸¡ ë° ê²°ê³¼ ì €ì¥
             image_path = str(pic[-1])
             results = detect_and_classify_faces(image_path)
             
-            # °á°ú¸¦ CSV·Î ÀúÀå
+            # ê²°ê³¼ë¥¼ CSVë¡œ ì €ì¥
             results_df = pd.DataFrame(results)
 
             folder = [f for f in os.listdir('yolov5/runs/detect')][-1]
             chk = os.listdir('yolov5/runs/detect/'+folder)
 
-            # Ä«¸Ş¶ó¿¡ ±× ¾î¶² »ç¶÷µµ ÂïÈ÷Áö ¾ÊÀº °æ¿ì csvÆÄÀÏÀÌ »ı¼ºµÇÁö ¾ÊÀ½. ÀÌ¸¦ ¿¹¿Ü Ã³¸®
+            # ì¹´ë©”ë¼ì— ê·¸ ì–´ë–¤ ì‚¬ëŒë„ ì°íˆì§€ ì•Šì€ ê²½ìš° csvíŒŒì¼ì´ ìƒì„±ë˜ì§€ ì•ŠìŒ. ì´ë¥¼ ì˜ˆì™¸ ì²˜ë¦¬
             if 'predictions.csv' not in chk: 
                 prv_df = pd.DataFrame(data = [[str(pic[-1]), None, None]])
             else:
@@ -150,7 +150,7 @@ def main():
             idx = ['normal', 'old', 'kid', 'wheelchair', 'stroller', 'pregnant']
             cols = list(map(lambda x: '%02d~%02d' % (x,x+2),range(0,23,2)))
 
-            # ¿ùº°,ÀÏº° µ¥ÀÌÅÍ ÃëÇÕ Æú´õ »ı¼º
+            # ì›”ë³„,ì¼ë³„ ë°ì´í„° ì·¨í•© í´ë” ìƒì„±
             if 'monthly' not in os.listdir('.'):
                 os.mkdir('monthly')
             if 'daily' not in os.listdir('.'):
@@ -159,28 +159,28 @@ def main():
 
             now = datetime.now()
 
-            # ¸ÅÀÏ ÀÚÁ¤ ÀÏº° µ¥ÀÌÅÍ Á¤¸®
+            # ë§¤ì¼ ìì • ì¼ë³„ ë°ì´í„° ì •ë¦¬
             if (now.strftime('%H:%M:%S')=='00:00:00') & (now.microsecond==0):
-                prv_d = (now.date() - timedelta(days=1)).strftime('%Y-%m-%d')    # ¾îÁ¦ ³¯Â¥(20??-??-??)
+                prv_d = (now.date() - timedelta(days=1)).strftime('%Y-%m-%d')    # ì–´ì œ ë‚ ì§œ(20??-??-??)
 
-                 # µ¥ÀÌÅÍ¸¦ ÃëÇÕÇÑ ÀÚ·á°¡ ÀÌ¹Ì ÀÖ´Ù¸é ½ÇÇàÇÏÁö ¾ÊÀ½
+                 # ë°ì´í„°ë¥¼ ì·¨í•©í•œ ìë£Œê°€ ì´ë¯¸ ìˆë‹¤ë©´ ì‹¤í–‰í•˜ì§€ ì•ŠìŒ
                 if 'prediction_{}'.format(prv_d) not in os.listdir('./daily'):
 
-                    cnt_d = pd.DataFrame(index=idx, columns=cols, data=np.zeros((6,12)))    # µ¥ÀÌÅÍ ÃëÇÕ¿¡ »ç¿ëÇÒ °´Ã¼
-                    pred = [p for p in os.listdir('.') if prv_d in p]    # ¾îÁ¦ ÀÎ½ÄÇÑ °á°ú(csv) ¸ñ·Ï
+                    cnt_d = pd.DataFrame(index=idx, columns=cols, data=np.zeros((6,12)))    # ë°ì´í„° ì·¨í•©ì— ì‚¬ìš©í•  ê°ì²´
+                    pred = [p for p in os.listdir('.') if prv_d in p]    # ì–´ì œ ì¸ì‹í•œ ê²°ê³¼(csv) ëª©ë¡
 
-                    # 2½Ã°£ ´ÜÀ§·Î µ¥ÀÌÅÍ ÃëÇÕ
+                    # 2ì‹œê°„ ë‹¨ìœ„ë¡œ ë°ì´í„° ì·¨í•©
                     hours = list(map(lambda x: int(x[11:13]), pred))
                     bins = list(range(0,25,2))
                     time_cut = pd.cat(hours, bins, right=False)
-                    # (0~2: 0), (2~4: 1), (4~6: 2), ... Çü½ÄÀ¸·Î ½Ã°£ ÄÚµå »ı¼º/±¸ºĞ
+                    # (0~2: 0), (2~4: 1), (4~6: 2), ... í˜•ì‹ìœ¼ë¡œ ì‹œê°„ ì½”ë“œ ìƒì„±/êµ¬ë¶„
                     time_code = time_cut.get_indexer(hours)
-                    # ½Ã°£ ÄÚµå¿¡ µû¶ó µ¥ÀÌÅÍ ±¸ºĞ
+                    # ì‹œê°„ ì½”ë“œì— ë”°ë¼ ë°ì´í„° êµ¬ë¶„
                     df_time = pd.DataFrame({'files':pred, 'time_code':time_code})
 
-                    #ÀÏº° µ¥ÀÌÅÍ ÃëÇÕ
+                    #ì¼ë³„ ë°ì´í„° ì·¨í•©
                     for i in range(0,12):
-                        # ½Ã°£´ëº° µ¥ÀÌÅÍ ÃëÇÕ
+                        # ì‹œê°„ëŒ€ë³„ ë°ì´í„° ì·¨í•©
                         for j in df_time[df_time['time_code'==i]]['files']:
                             df = pd.read_csv(j+'/predictions.csv', header=None, names=['img_name','prediction','confidence'], index_col=1)
                             df_cnt = df.groupby('prediction')[['img_name']].count()
@@ -194,27 +194,27 @@ def main():
                     cnt_d.to_csv('daily/prediction_%s.csv' % prv_d)
 
 
-            # ¸Å¿ù ÃÊ ¿ùº° µ¥ÀÌÅÍ Á¤¸®
+            # ë§¤ì›” ì´ˆ ì›”ë³„ ë°ì´í„° ì •ë¦¬
             if (now.day == 1) & (now.strftime('%H:%M')=='00:00'):
-                prv_m = (now.date() - timedelta(days=1)).strftime('%Y-%m')    # ÀÌÀü ´Ş ³â¿ù(20??-??)
+                prv_m = (now.date() - timedelta(days=1)).strftime('%Y-%m')    # ì´ì „ ë‹¬ ë…„ì›”(20??-??)
 
-                # µ¥ÀÌÅÍ¸¦ ÃëÇÕÇÑ ÀÚ·á°¡ ÀÌ¹Ì ÀÖ´Ù¸é ½ÇÇàÇÏÁö ¾ÊÀ½
+                # ë°ì´í„°ë¥¼ ì·¨í•©í•œ ìë£Œê°€ ì´ë¯¸ ìˆë‹¤ë©´ ì‹¤í–‰í•˜ì§€ ì•ŠìŒ
                 if 'prediction_{}'.format(prv_m) not in os.listdir('./monthly'):
 
-                    cnt_m = pd.DataFrame(index=idx, columns=cols, data=np.zeros((6,12)))    # µ¥ÀÌÅÍ ÃëÇÕ¿¡ »ç¿ëÇÒ °´Ã¼
-                    mnth = int(prv_m[-2:])    # ÀÌÀü ¿ù(month) ¼ö
+                    cnt_m = pd.DataFrame(index=idx, columns=cols, data=np.zeros((6,12)))    # ë°ì´í„° ì·¨í•©ì— ì‚¬ìš©í•  ê°ì²´
+                    mnth = int(prv_m[-2:])    # ì´ì „ ì›”(month) ìˆ˜
 
-                    if mnth in [1,3,5,7,8,10,12]:    # ÇÑ ´ŞÀÌ 31ÀÏÀÎ °æ¿ì
+                    if mnth in [1,3,5,7,8,10,12]:    # í•œ ë‹¬ì´ 31ì¼ì¸ ê²½ìš°
                         days = list(range(1,32))
-                    elif mnth in [4,6,9,11]:    # ÇÑ ´ŞÀÌ 30ÀÏÀÎ °æ¿ì
+                    elif mnth in [4,6,9,11]:    # í•œ ë‹¬ì´ 30ì¼ì¸ ê²½ìš°
                         days = list(range(1,31))
                     else: 
                         if int(prv_m[:4]) in range(2024, 2100, 4):
-                            days = list(range(1,30))    # À±³â 2¿ùÀÎ °æ¿ì
+                            days = list(range(1,30))    # ìœ¤ë…„ 2ì›”ì¸ ê²½ìš°
                         else:
-                            days = list(range(1,29))    # ±× ¿Ü 2¿ùÀÎ °æ¿ì
+                            days = list(range(1,29))    # ê·¸ ì™¸ 2ì›”ì¸ ê²½ìš°
 
-                    # ¿ùº° µ¥ÀÌÅÍ ÃëÇÕ
+                    # ì›”ë³„ ë°ì´í„° ì·¨í•©
                     for x in days:
                         df = pd.read_csv('daily/prediction_%s-%02d.csv' % (prv_m, x), index_col=0)
                         cnt_m += df
@@ -227,7 +227,7 @@ def main():
             
             
             
-            # -------------------- ÀÓ½Ã ÀÌ¹ÌÁö ºĞ¼® ÄÚµå 
+            # -------------------- ì„ì‹œ ì´ë¯¸ì§€ ë¶„ì„ ì½”ë“œ 
             
             
             pth = './yolov5/runs/detect'
@@ -239,28 +239,24 @@ def main():
             if len(data) == 0:
                 total_sum = 0
             else:
-                if 'normal' in data.index:
-                    normal = data.loc['normal'].img_name
-                else:
-                    normal = 0
-                    
-                total_sum = data.sum() - normal
-                total_sum = total_sum.img_name
+                # êµí†µì•½ì í•­ëª©ë§Œ ì„¼ë‹¤ (ì¼ë°˜ì¸ normal, ì²­ë…„ youth, ì¤‘ë…„ midlifeëŠ” ì œì™¸)
+                vulnerable = ['kid', 'old', 'wheelchair', 'stroller', 'blind']
+                total_sum = data['img_name'].reindex(vulnerable, fill_value=0).sum()
             
-            ## ±âº» ½Ã°£ 10ÃÊ
+            ## ê¸°ë³¸ ì‹œê°„ 10ì´ˆ
             basic = 10
             
             print('total_sum:', total_sum)
             if total_sum > 0:
-                basic += 10  # basic º¯¼ö¿¡ 10À» ´õÇÏ¿© ´Ù½Ã basic º¯¼ö¿¡ ÇÒ´ç
+                basic += 10  # basic ë³€ìˆ˜ì— 10ì„ ë”í•˜ì—¬ ë‹¤ì‹œ basic ë³€ìˆ˜ì— í• ë‹¹
             print("Sending duration:", basic)
             
-            # ÆÄÀÌ½ã¿¡¼­ ½Ã°£À» ¾ÆµÎÀÌ³ë·Î º¸³¿
+            # íŒŒì´ì¬ì—ì„œ ì‹œê°„ì„ ì•„ë‘ì´ë…¸ë¡œ ë³´ëƒ„
             ser.write(f"{basic}\n".encode())
             print("Sent duration to Arduino")
             
-            # ¾ÆµÎÀÌ³ë°¡ ÁÖ¾îÁø ½Ã°£µ¿¾È ÀÛ¾÷À» ¼öÇàÇÏµµ·Ï ´ë±â
-            time.sleep(basic + 1)  # +1ÃÊ Ãß°¡ÇÏ¿© ¿©À¯½Ã°£ È®º¸
+            # ì•„ë‘ì´ë…¸ê°€ ì£¼ì–´ì§„ ì‹œê°„ë™ì•ˆ ì‘ì—…ì„ ìˆ˜í–‰í•˜ë„ë¡ ëŒ€ê¸°
+            time.sleep(basic + 1)  # +1ì´ˆ ì¶”ê°€í•˜ì—¬ ì—¬ìœ ì‹œê°„ í™•ë³´
             
     except KeyboardInterrupt:
 
@@ -269,5 +265,5 @@ def main():
     finally:
         ser.close()
 
-# ¸ŞÀÎ ÇÔ¼ö ½ÇÇà
+# ë©”ì¸ í•¨ìˆ˜ ì‹¤í–‰
 main()
